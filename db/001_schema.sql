@@ -268,3 +268,5 @@ alter table wallpaper.images add constraint images_kind_check check (kind in ('p
 
 -- 003: second listed repeat value (view and wp_load recreated to include it; see Supabase migration wallpaper_003_repeat_alt).
 alter table wallpaper.products add column pattern_repeat_alt_in numeric(6,2);
+
+-- 004: links suggested from the page's + button; wp_request / wp_cancel_request; wp_load returns 'requests'. See Supabase migration wallpaper_004_requests.

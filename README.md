@@ -23,6 +23,12 @@ index.html (GitHub Pages) ──> Supabase "Wallpaper Evaluation Tool"
 3. Insert `wallpaper.images` rows with `kind` = `pattern` / `room` and `source_url` set, `storage_path` null.
    The next page load copies them into the bucket.
 
+## Links suggested from the page (+ button)
+
+The page's + button saves a row in `wallpaper.requests` (url, rooms, requested_by, note, status `new`).
+Nothing processes these automatically. When Michael checks in, Claude adds each `new` request as a product
+(steps above) and sets `status = 'added'` (or `'skipped'` with a `handled_note`) and `handled_at = now()`.
+
 ## Cost
 
 `units_needed = ceil(room wall sq ft / coverage per unit)`, at least `min_units`, unless `units_override` is set.

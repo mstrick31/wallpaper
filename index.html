@@ -84,7 +84,7 @@ header{z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdro
 <div id="msg" role="status"></div>
 
 <style>
-main{max-width:1240px;margin:auto;padding:8px max(4vw,14px) 64px;display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr))}
+main{max-width:1240px;margin:auto;padding:8px max(4vw,14px) 110px;display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr))}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
 .card.vetoed{border-color:color-mix(in srgb,var(--veto) 50%,var(--line))}
 .card.rejected{opacity:.6}
@@ -128,7 +128,48 @@ main{max-width:1240px;margin:auto;padding:8px max(4vw,14px) 64px;display:grid;ga
 .empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:60px 20px}
 .empty h2{font-size:34px;color:var(--ink);margin-bottom:8px}
 </style>
+<div id="queue"></div>
 <main id="list" class="hide"></main>
+
+<style>
+#queue{max-width:1240px;margin:auto;padding:4px max(4vw,14px) 0}
+#queue .box{border:1px dashed var(--green);border-radius:12px;padding:10px 14px;background:var(--greenbg)}
+#queue h3{margin:0 0 6px;font-size:15px}
+#queue ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+#queue li{display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:14px;flex-wrap:wrap}
+#queue li a{color:var(--green);font-weight:600;overflow-wrap:anywhere}
+#queue li small{color:var(--mute)}
+#queue li button{min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:4px 10px;font-size:13px}
+#fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:20;width:60px;height:60px;border-radius:50%;border:0;background:var(--green);color:var(--ongreen);box-shadow:0 6px 18px rgba(0,0,0,.25);display:grid;place-items:center}
+#fab svg{width:28px;height:28px}
+#addDlg{border:0;border-radius:16px;padding:0;width:min(440px,calc(100vw - 32px));background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+#addDlg::backdrop{background:rgba(0,0,0,.45)}
+#addDlg form{padding:20px;display:grid;gap:14px}
+#addDlg h2{font-size:30px}
+#addDlg p{margin:0;color:var(--mute);font-size:14px}
+#addDlg fieldset{border:0;margin:0;padding:0;display:grid;gap:6px}
+#addDlg legend{font-weight:600;font-size:14px;margin-bottom:4px}
+#addDlg label.ck{display:flex;gap:10px;align-items:center;min-height:40px}
+#addDlg label.ck input{width:20px;height:20px}
+#addDlg .acts{display:flex;gap:10px;justify-content:flex-end}
+</style>
+<button id="fab" class="hide" aria-label="Suggest a wallpaper" title="Suggest a wallpaper">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+</button>
+<dialog id="addDlg" aria-labelledby="addTitle">
+  <form id="addForm" method="dialog" novalidate>
+    <h2 id="addTitle">Suggest a wallpaper</h2>
+    <p>Paste the product link. Claude adds it — with price, photos and details — next time Michael checks in.</p>
+    <input class="in" id="addUrl" type="url" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="https://…" aria-label="Product link">
+    <fieldset><legend>Which room?</legend><div id="addRooms"></div></fieldset>
+    <input class="in" id="addNote" type="text" maxlength="500" placeholder="Note (optional)" aria-label="Note">
+    <div class="err" id="addErr" role="alert"></div>
+    <div class="acts">
+      <button type="button" class="btn ghost" id="addCancel">Cancel</button>
+      <button type="submit" class="btn">Add to list</button>
+    </div>
+  </form>
+</dialog>
 
 <script>
 {
@@ -194,12 +235,12 @@ async function ingest() {
 
 function showGate(err) {
   $('#gate').classList.remove('hide');
-  for (const s of ['#top','#tools','#list']) $(s).classList.add('hide');
+  for (const s of ['#top','#tools','#list','#fab','#queue']) $(s).classList.add('hide');
   $('#gateErr').textContent = err || '';
 }
 function showApp() {
   $('#gate').classList.add('hide');
-  for (const s of ['#top','#tools','#list']) $(s).classList.remove('hide');
+  for (const s of ['#top','#tools','#list','#fab','#queue']) $(s).classList.remove('hide');
 }
 
 function score(c) {
@@ -226,6 +267,12 @@ function render() {
     return (sa.veto - sb.veto) || (sb.total - sa.total) || b.created_at.localeCompare(a.created_at);
   });
   const ps = list.filter(c => c.install_type === 'peel_and_stick').length;
+  const reqs = data.requests || [];
+  const rname = id => (data.rooms.find(x => x.id === id) || {}).name || id;
+  const host = u => { try { return new URL(u).hostname.replace(/^www\./, '') + new URL(u).pathname.replace(/\/$/, '').slice(0, 60); } catch (e) { return u; } };
+  $('#queue').innerHTML = reqs.length ? `<div class="box"><h3>Waiting for Claude to add (${reqs.length})</h3><ul>${reqs.map(q =>
+    `<li><span><a href="${esc(q.url)}" target="_blank" rel="noopener">${esc(host(q.url))}</a><br><small>${esc(q.rooms.map(rname).join(' + '))}${q.requested_by ? ' · ' + esc(q.requested_by[0].toUpperCase() + q.requested_by.slice(1)) : ''}${q.note ? ' · ' + esc(q.note) : ''}</small></span>
+     <button data-cancel="${esc(q.id)}">Remove</button></li>`).join('')}</ul></div>` : '';
   $('#summary').textContent = `${r.name}: ${Number(r.wall_sqft)} sq ft of wall · ${list.length} option${list.length === 1 ? '' : 's'} · ${ps} peel & stick`;
 
   $('#list').innerHTML = list.length ? list.map(card).join('') :
@@ -393,6 +440,35 @@ list.addEventListener('input', e => {
   clearTimeout(typing);
   const box = e.target.closest('.vote');
   typing = setTimeout(() => saveVote(box), 800);
+});
+
+const dlg = $('#addDlg');
+$('#fab').addEventListener('click', () => {
+  $('#addRooms').innerHTML = data.rooms.map(r => `<label class="ck"><input type="checkbox" value="${esc(r.id)}" ${r.id === room ? 'checked' : ''}> ${esc(r.name)}</label>`).join('');
+  $('#addUrl').value = ''; $('#addNote').value = ''; $('#addErr').textContent = '';
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+  setTimeout(() => $('#addUrl').focus(), 50);
+});
+$('#addCancel').addEventListener('click', () => dlg.close());
+$('#addForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const url = $('#addUrl').value.trim();
+  const rooms = [...document.querySelectorAll('#addRooms input:checked')].map(i => i.value);
+  if (!/^https?:\/\/\S+$/i.test(url)) { $('#addErr').textContent = 'Paste a full link starting with https://'; return; }
+  if (!rooms.length) { $('#addErr').textContent = 'Pick at least one room.'; return; }
+  $('#addErr').textContent = 'Adding…';
+  try {
+    await rpc('wp_request', {p_code: code, p_url: url, p_rooms: rooms, p_by: me, p_note: $('#addNote').value});
+    dlg.close(); say('Added to the list — Claude will fill in the details.'); load(true);
+  } catch (err) {
+    const m = String(err.message).match(/"message":"([^"]+)"/);
+    $('#addErr').textContent = m ? m[1] : 'Couldn’t add — check your connection.';
+  }
+});
+$('#queue').addEventListener('click', async e => {
+  const b = e.target.closest('[data-cancel]'); if (!b) return;
+  if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = 'Tap again'; return; }
+  try { await rpc('wp_cancel_request', {p_code: code, p_request: b.dataset.cancel}); load(true); } catch (err) { say('Didn’t remove — check your connection.'); }
 });
 
 if (code) load(); else showGate();
