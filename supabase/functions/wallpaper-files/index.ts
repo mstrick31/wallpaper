@@ -55,7 +55,7 @@ async function ingest() {
       const r = await fetch(row.source_url, {
         headers: {
           "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36",
-          Accept: "image/avif,image/webp,image/png,image/jpeg,*/*",
+          Accept: "image/jpeg,image/png;q=0.9,image/webp;q=0.8",
         },
       });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -67,9 +67,12 @@ async function ingest() {
       await rpc("wp_admin_set_image_path", { p_image: row.id, p_path: path });
       out.copied++;
     } catch (e) {
-      out.failed.push(`${row.source_url}: ${(e as Error).message}`);
+      const why = `${row.source_url}: ${(e as Error).message}`;
+      console.error("ingest failed", why);
+      out.failed.push(why);
     }
   }
+  console.log("ingest", JSON.stringify({ pending: rows.length, copied: out.copied, failed: out.failed.length }));
   return out;
 }
 
