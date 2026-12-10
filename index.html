@@ -14,7 +14,7 @@
 :root{color-scheme:light dark;
   --bg:light-dark(#fbfaf7,#121513);--card:light-dark(#fff,#1b1f1c);--ink:light-dark(#18201b,#e9ece8);
   --mute:light-dark(#5f6a63,#9aa59e);--line:light-dark(#e4e2dc,#2c322e);--green:light-dark(#1f5a44,#7cc4a3);
-  --greenbg:light-dark(#e3f0e9,#1d3329);--love:#d4457a;--veto:#c0392b;--warn:light-dark(#8a5a00,#e3b45a)}
+  --greenbg:light-dark(#e3f0e9,#1d3329);--ongreen:light-dark(#fff,#0c1a13);--love:#d4457a;--veto:#c0392b;--warn:light-dark(#8a5a00,#e3b45a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -34,7 +34,7 @@ button{cursor:pointer}
 #gate h1{font-size:44px}
 #gate p{color:var(--mute);margin:0}
 .in{width:100%;padding:12px 14px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
-.btn{min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--green);background:var(--green);color:#fff;font-weight:600}
+.btn{min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--green);background:var(--green);color:var(--ongreen);font-weight:600}
 .btn.ghost{background:transparent;color:var(--green)}
 .err{color:var(--veto);font-size:14px;min-height:1.2em}
 </style>
@@ -49,12 +49,13 @@ button{cursor:pointer}
 </section>
 
 <style>
-header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header{z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+@media(min-width:700px){header{position:sticky;top:0}}
 .bar{max-width:1240px;margin:auto;padding:12px max(4vw,14px);display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
 .bar h1{font-size:30px;margin-right:auto}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
 .tab{min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
-.tab[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.tab[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--ongreen)}
 .tab small{opacity:.75;margin-left:4px}
 .me{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--mute)}
 .me select{min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:6px 8px}
@@ -99,7 +100,7 @@ main{max-width:1240px;margin:auto;padding:8px max(4vw,14px) 64px;display:grid;ga
 .head{display:flex;gap:10px;justify-content:space-between;align-items:flex-start}
 .head h2{font-size:28px}
 .merch{color:var(--mute);font-size:14px;margin-top:2px}
-.stage{min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:6px 8px;font-size:14px}
+.stage{flex:none;min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:6px 8px;font-size:14px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{font-size:13px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
 .chip.ps{background:var(--greenbg);border-color:var(--green);color:var(--green);font-weight:600}
@@ -120,7 +121,7 @@ main{max-width:1240px;margin:auto;padding:8px max(4vw,14px) 64px;display:grid;ga
 .rx button svg{width:20px;height:20px}
 .rx button[aria-pressed=true][data-r=veto]{background:var(--veto);border-color:var(--veto);color:#fff}
 .rx button[aria-pressed=true][data-r=neutral]{background:var(--mute);border-color:var(--mute);color:#fff}
-.rx button[aria-pressed=true][data-r=like]{background:var(--green);border-color:var(--green);color:#fff}
+.rx button[aria-pressed=true][data-r=like]{background:var(--green);border-color:var(--green);color:var(--ongreen)}
 .rx button[aria-pressed=true][data-r=love]{background:var(--love);border-color:var(--love);color:#fff}
 .vote textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 10px;font-size:16px;resize:vertical}
 .kids summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:32px}
