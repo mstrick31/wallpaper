@@ -247,6 +247,7 @@ function card(c) {
   const chips = [];
   if (c.install_type) chips.push(`<span class="chip ${c.install_type === 'peel_and_stick' ? 'ps' : 'warn'}">${INSTALL[c.install_type]}</span>`);
   if (c.cleanability) chips.push(`<span class="chip ${['spot_clean','not_washable'].includes(c.cleanability) && c.room_id === 'kids' ? 'warn' : ''}">${CLEAN[c.cleanability]}</span>`);
+  if (c.pattern_repeat_in) chips.push(`<span class="chip ${c.pattern_repeat_alt_in ? 'warn' : ''}">${Number(c.pattern_repeat_in)}″ repeat${c.pattern_repeat_alt_in ? ` (store also says ${Number(c.pattern_repeat_alt_in)}″)` : ''}</span>`);
   if (c.material) chips.push(`<span class="chip">${esc(c.material)}</span>`);
   if (c.colorway) chips.push(`<span class="chip">${esc(c.colorway)}</span>`);
 
@@ -257,7 +258,7 @@ function card(c) {
 
   const specs = [
     c.unit_sqft ? ['Coverage', `${Number(c.unit_sqft)} sq ft per ${unit}${c.roll_width_in ? ` (${Number(c.roll_width_in)}″ × ${Number(c.roll_length_ft)}′)` : ''}`] : null,
-    c.pattern_repeat_in || c.match_type ? ['Pattern', [c.pattern_repeat_in ? `${Number(c.pattern_repeat_in)}″ repeat` : '', MATCH[c.match_type] || ''].filter(Boolean).join(', ')] : null,
+    c.match_type ? ['Match', MATCH[c.match_type]] : null,
     c.other_versions ? ['Also sold as', esc(c.other_versions)] : null,
     c.sample_available != null ? ['Sample', c.sample_available ? (c.sample_price != null ? money(c.sample_price) : 'Available') : 'Not offered'] : null,
     c.lead_time ? ['Lead time', esc(c.lead_time)] : null,

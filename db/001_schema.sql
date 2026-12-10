@@ -265,3 +265,6 @@ grant execute on function public.wp_load(text) to anon, authenticated;
 -- 002: neutral 'product' kind for store photos whose subject isn't labeled.
 alter table wallpaper.images drop constraint images_kind_check;
 alter table wallpaper.images add constraint images_kind_check check (kind in ('pattern','room','product','wall_photo'));
+
+-- 003: second listed repeat value (view and wp_load recreated to include it; see Supabase migration wallpaper_003_repeat_alt).
+alter table wallpaper.products add column pattern_repeat_alt_in numeric(6,2);
