@@ -238,7 +238,7 @@ function card(c) {
   const s = score(c);
   const other = data.rooms.filter(r => r.id !== c.room_id);
   const inOther = r => data.candidates.some(x => x.product_id === c.product_id && x.room_id === r.id);
-  const label = {pattern:'Pattern', room:'In a room', wall_photo:'Our wall'};
+  const label = {pattern:'Pattern', room:'In a room', product:'Store photo', wall_photo:'Our wall'};
   const gal = imgs.length ? imgs.map(i => `<figure><img loading="lazy" src="${esc(i.url)}" alt="${esc(c.name)} — ${label[i.kind]}">
       <figcaption>${label[i.kind]}${i.uploaded_by ? ' · ' + esc(i.uploaded_by) : ''}</figcaption>
       ${i.kind === 'wall_photo' ? `<button class="del" data-del="${esc(i.id)}">Remove</button>` : ''}</figure>`).join('')

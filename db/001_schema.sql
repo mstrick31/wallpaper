@@ -261,3 +261,7 @@ grant execute on function public.wp_delete_image(text,uuid) to service_role;
 
 revoke all on function public.wp_load(text) from public;
 grant execute on function public.wp_load(text) to anon, authenticated;
+
+-- 002: neutral 'product' kind for store photos whose subject isn't labeled.
+alter table wallpaper.images drop constraint images_kind_check;
+alter table wallpaper.images add constraint images_kind_check check (kind in ('pattern','room','product','wall_photo'));
