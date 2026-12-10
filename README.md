@@ -26,8 +26,11 @@ index.html (GitHub Pages) ──> Supabase "Wallpaper Evaluation Tool"
 ## Links suggested from the page (+ button)
 
 The page's + button saves a row in `wallpaper.requests` (url, rooms, requested_by, note, status `new`).
-Nothing processes these automatically. When Michael checks in, Claude adds each `new` request as a product
-(steps above) and sets `status = 'added'` (or `'skipped'` with a `handled_note`) and `handled_at = now()`.
+Right after a link is submitted the page calls `wallpaper-files` with `action: "autoadd"`. For Shopify stores it reads
+`/products/<handle>.js`, picks the peel & stick roll (else pre-pasted, else the cheapest paste version, shortest length),
+creates the product with `needs_review = true, source = 'shopify_auto'` and closes the request. Anything it can't parse
+stays `new`. A scheduled Claude task checks every few hours: it adds remaining `new` requests by hand and reviews every
+`needs_review` product against the live page, then sets `needs_review = false`.
 
 ## Cost
 

@@ -159,7 +159,7 @@ main{max-width:1240px;margin:auto;padding:8px max(4vw,14px) 110px;display:grid;g
 <dialog id="addDlg" aria-labelledby="addTitle">
   <form id="addForm" method="dialog" novalidate>
     <h2 id="addTitle">Suggest a wallpaper</h2>
-    <p>Paste the product link. Claude adds it — with price, photos and details — next time Michael checks in.</p>
+    <p>Paste the product link. Most stores are added right away; Claude double-checks the details within a few hours.</p>
     <input class="in" id="addUrl" type="url" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="https://…" aria-label="Product link">
     <fieldset><legend>Which room?</legend><div id="addRooms"></div></fieldset>
     <input class="in" id="addNote" type="text" maxlength="500" placeholder="Note (optional)" aria-label="Note">
@@ -292,6 +292,7 @@ function card(c) {
     : `<div class="noimg">${data.images.some(i => i.product_id === c.product_id && !i.url) ? 'Photos are being saved…' : 'No photos yet'}</div>`;
 
   const chips = [];
+  if (c.needs_review) chips.push(`<span class="chip" title="Added automatically from the store's data">Auto-added · Claude will double-check</span>`);
   if (c.install_type) chips.push(`<span class="chip ${c.install_type === 'peel_and_stick' ? 'ps' : 'warn'}">${INSTALL[c.install_type]}</span>`);
   if (c.cleanability) chips.push(`<span class="chip ${['spot_clean','not_washable'].includes(c.cleanability) && c.room_id === 'kids' ? 'warn' : ''}">${CLEAN[c.cleanability]}</span>`);
   if (c.pattern_repeat_in) chips.push(`<span class="chip ${c.pattern_repeat_alt_in ? 'warn' : ''}">${Number(c.pattern_repeat_in)}″ repeat${c.pattern_repeat_alt_in ? ` (store also says ${Number(c.pattern_repeat_alt_in)}″)` : ''}</span>`);
@@ -458,8 +459,18 @@ $('#addForm').addEventListener('submit', async e => {
   if (!rooms.length) { $('#addErr').textContent = 'Pick at least one room.'; return; }
   $('#addErr').textContent = 'Adding…';
   try {
-    await rpc('wp_request', {p_code: code, p_url: url, p_rooms: rooms, p_by: me, p_note: $('#addNote').value});
-    dlg.close(); say('Added to the list — Claude will fill in the details.'); load(true);
+    const rid = await rpc('wp_request', {p_code: code, p_url: url, p_rooms: rooms, p_by: me, p_note: $('#addNote').value});
+    $('#addErr').textContent = 'Reading the store’s page…';
+    let out = {};
+    try {
+      const r = await fetch(FN, {method: 'POST', headers: {apikey: KEY, 'Content-Type': 'application/json'}, body: JSON.stringify({code, action: 'autoadd', request_id: rid})});
+      out = await r.json();
+    } catch (err) {}
+    dlg.close();
+    if (out.status === 'added') say('Added — Claude will double-check the details.');
+    else if (out.status === 'existing') say('That one was already here — added it to the room(s) you picked.');
+    else say('Couldn’t read that store automatically — it’s on the list for Claude.');
+    load(true);
   } catch (err) {
     const m = String(err.message).match(/"message":"([^"]+)"/);
     $('#addErr').textContent = m ? m[1] : 'Couldn’t add — check your connection.';
